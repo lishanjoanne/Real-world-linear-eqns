@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Equations in Real World Context</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f7f8fc; min-height: 100vh; padding: 24px 16px; }
+  h1 { text-align: center; font-size: 21px; font-weight: 700; color: #3a3a5c; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 13px; color: #888; margin-bottom: 24px; }
+  .icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 700px; margin: 0 auto 28px; }
+  .icon-card { background: #fff; border: 2px solid #e0e4f0; border-radius: 16px; padding: 14px 8px 10px; cursor: pointer; text-align: center; transition: all 0.18s; user-select: none; }
+  .icon-card:hover { border-color: #7c6ff7; background: #f0effe; transform: translateY(-2px); }
+  .icon-card.active { border-color: #7c6ff7; background: #edeafe; box-shadow: 0 0 0 3px #c4beff55; }
+  .icon-card .icon { font-size: 32px; display: block; margin-bottom: 6px; }
+  .icon-card .label { font-size: 11px; color: #666; font-weight: 500; line-height: 1.3; }
+  .question-box { max-width: 700px; margin: 0 auto; background: #fff; border-radius: 18px; border: 1.5px solid #dde1f5; padding: 28px 28px 24px; display: none; animation: fadeIn 0.25s ease; }
+  .question-box.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .q-icon { font-size: 36px; }
+  .q-title { font-size: 17px; font-weight: 600; color: #3a3a5c; }
+  .q-num { font-size: 12px; color: #9b9bb5; font-weight: 500; }
+  .q-body { font-size: 14.5px; color: #333; line-height: 1.75; margin-bottom: 18px; }
+  .q-body .part { margin-top: 10px; padding-left: 12px; border-left: 3px solid #c4beff; }
+  .q-body .part b { color: #5a4fcf; }
+  .info-box { background: #f5f7ff; border: 1px solid #dce0f7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; font-size: 13.5px; }
+  .info-box b { display: block; margin-bottom: 6px; color: #3a3a5c; }
+  .info-box ul { padding-left: 16px; }
+  .info-box li { margin-bottom: 3px; }
+  .answer-area { margin-top: 18px; }
+  .answer-area label { font-size: 13px; font-weight: 600; color: #5a4fcf; margin-bottom: 6px; display: block; }
+  .answer-area textarea { width: 100%; border: 1.5px solid #dde1f5; border-radius: 10px; padding: 10px 14px; font-size: 14px; resize: vertical; min-height: 80px; color: #333; font-family: inherit; transition: border 0.15s; outline: none; }
+  .answer-area textarea:focus { border-color: #7c6ff7; }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 9px 20px; border-radius: 10px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; transition: all 0.15s; }
+  .btn-hint { background: #fff8ec; color: #8a5a00; border: 1.5px solid #fcd97a; }
+  .btn-hint:hover { background: #fff0d0; }
+  .btn-show { background: #edfaf3; color: #1a7a4a; border: 1.5px solid #a3e6c4; }
+  .btn-show:hover { background: #d6f5e6; }
+  .btn-clear { background: #f0effe; color: #7c6ff7; border: 1.5px solid #c4beff; }
+  .btn-clear:hover { background: #e4e0fb; }
+  .btn-random { display: block; margin: 0 auto 20px; background: linear-gradient(135deg,#7c6ff7,#a78bfa); color: #fff; padding: 12px 32px; border-radius: 14px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 0.3px; box-shadow: 0 4px 16px #a78bfa44; transition: all 0.18s; }
+  .btn-random:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #a78bfa55; }
+  .feedback { margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; display: none; line-height: 1.75; }
+  .feedback.show { display: block; }
+  .feedback.hint { background: #fff8ec; color: #8a5a00; border: 1px solid #fcd97a; }
+  .feedback.solution { background: #edfaf3; color: #1a4a30; border: 1px solid #a3e6c4; }
+  .feedback .sol-step { margin-top: 8px; padding-left: 10px; border-left: 3px solid #5dbb8a; }
+  .feedback .sol-answer { margin-top: 10px; font-weight: 700; color: #1a6a40; background: #d4f5e5; padding: 7px 12px; border-radius: 8px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<h1>📐 Linear Equations in Real World Context</h1>
+<p class="subtitle">Pick a question by clicking its icon, or press Random!</p>
+
+<button class="btn-random" onclick="pickRandom()">🎲 Random Question</button>
+
+<div class="icon-grid" id="iconGrid"></div>
+
+<div class="question-box" id="qBox">
+  <div class="q-header">
+    <span class="q-icon" id="qIcon"></span>
+    <div>
+      <div class="q-num" id="qNum"></div>
+      <div class="q-title" id="qTitle"></div>
+    </div>
+  </div>
+  <div class="q-body" id="qBody"></div>
+  <div class="answer-area">
+    <label>✏️ Your working &amp; answer</label>
+    <textarea id="answerBox" placeholder="Show your working here…"></textarea>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-hint" onclick="showHint()">💡 Hint</button>
+    <button class="btn btn-show" onclick="showSolution()">✅ Show Solution</button>
+    <button class="btn btn-clear" onclick="clearAnswer()">🗑 Clear</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    icon: "🎂", label: "Age Problem", title: "Age problem", num: "Question 1",
+    body: `Amelia is 3 times as old as Barry. Thirty years later, Amelia will be 18 years older than Barry.
+      <div class="part"><b>(i)</b> Find the current ages of Amelia and Barry.</div>
+      <div class="part"><b>(ii)</b> Find the age of Amelia when Barry was 2 years old.</div>`,
+    hint: "Let Barry's current age = b. Then Amelia's age = 3b. Thirty years later: (3b + 30) = (b + 30) + 18. Solve for b first!",
+    solution: `<div class="sol-step">Let Barry's current age = <i>b</i>, so Amelia's age = 3<i>b</i>.</div>
+      <div class="sol-step">Thirty years later:<br>3b + 30 = (b + 30) + 18<br>3b + 30 = b + 48<br>2b = 18<br><b>b = 9</b></div>
+      <div class="sol-step">(i) Barry is currently <b>9 years old</b>, Amelia is <b>27 years old</b>.</div>
+      <div class="sol-step">(ii) When Barry was 2, he was 9 − 2 = 7 years younger than now.<br>Amelia was 27 − 7 = <b>20 years old</b>.</div>
+      <div class="sol-answer">Answers: Barry = 9, Amelia = 27 (now) &nbsp;|&nbsp; Amelia was 20 when Barry was 2.</div>`
+  },
+  {
+    icon: "🎨", label: "Entrance Fees", title: "Entrance fees", num: "Question 2",
+    body: `The entrance fees to the Museum of Eye Tricks are:
+      <div class="info-box"><b>Museum of Eye Tricks</b><ul><li>Adult: $25</li><li>Child: $12</li><li>Family (2 adults + 2 children): $58</li></ul></div>
+      18 adult and child tickets were purchased for a total of $320.
+      <div class="part"><b>(a)</b> Find the number of adults and the number of children in the group.</div>
+      <div class="part"><b>(b)</b> Using your answer in (a), calculate the maximum amount of money the group could save if they purchased the family tickets.</div>`,
+    hint: "Let a = adults, c = children. Form two equations: a + c = 18 and 25a + 12c = 320. Solve simultaneously!",
+    solution: `<div class="sol-step">Let a = number of adults, c = number of children.<br>
+      Equation 1: a + c = 18 → a = 18 − c<br>
+      Equation 2: 25a + 12c = 320</div>
+      <div class="sol-step">Substitute: 25(18 − c) + 12c = 320<br>450 − 25c + 12c = 320<br>−13c = −130<br><b>c = 10, a = 8</b></div>
+      <div class="sol-step">(a) <b>8 adults and 10 children.</b></div>
+      <div class="sol-step">(b) Cost without family tickets = $320.<br>
+      With family tickets: 8 adults + 10 children = 4 family sets (8 adults, 8 children) + 2 extra children.<br>
+      Cost = 4 × $58 + 2 × $12 = $232 + $24 = $256.<br>
+      Savings = $320 − $256 = <b>$64</b>.</div>
+      <div class="sol-answer">Answers: 8 adults, 10 children &nbsp;|&nbsp; Maximum savings = $64</div>`
+  },
+  {
+    icon: "🥞", label: "Pancakes", title: "Pancakes", num: "Question 3",
+    body: `A blueberry-flavoured pancake costs $1.50 more than a plain pancake. The total cost of 8 blueberry-flavoured pancakes and 12 plain pancakes is $66.
+      <div class="part"><b>(i)</b> Find the cost of a plain pancake and a blueberry pancake.</div>
+      <div class="part"><b>(ii)</b> Hence, find the cost of 12 blueberry pancakes and 8 plain pancakes.</div>`,
+    hint: "Let plain pancake = $p, blueberry = $(p + 1.50). Equation: 8(p + 1.50) + 12p = 66. Solve for p!",
+    solution: `<div class="sol-step">Let plain = $p, blueberry = $(p + 1.50).<br>
+      8(p + 1.50) + 12p = 66<br>
+      8p + 12 + 12p = 66<br>
+      20p = 54<br>
+      <b>p = $2.70</b></div>
+      <div class="sol-step">(i) Plain pancake = <b>$2.70</b>, Blueberry pancake = <b>$4.20</b>.</div>
+      <div class="sol-step">(ii) 12 blueberry + 8 plain = 12(4.20) + 8(2.70) = $50.40 + $21.60 = <b>$72.00</b>.</div>
+      <div class="sol-answer">Answers: Plain = $2.70, Blueberry = $4.20 &nbsp;|&nbsp; New combination = $72.00</div>`
+  },
+  {
+    icon: "🧘", label: "Yoga / Pilates", title: "Yoga or pilates", num: "Question 4",
+    body: `In a community centre, the number of people who join a yoga class is 4 times as many as the number who join a pilates class. If 3 people who join the pilates class choose to join the yoga class instead, there will be 5½ times as many people in yoga than pilates.
+      <div class="part"><b>(i)</b> Find the total number of people who join these two classes.</div>
+      <div class="part"><b>(ii)</b> State any assumption that you have made.</div>`,
+    hint: "Let pilates = p, yoga = 4p. After transfer: yoga = 4p + 3, pilates = p − 3. Set up: 4p + 3 = 5.5(p − 3) and solve!",
+    solution: `<div class="sol-step">Let number in pilates = p, yoga = 4p.<br>
+      After transfer: 4p + 3 = 5.5(p − 3)<br>
+      4p + 3 = 5.5p − 16.5<br>
+      19.5 = 1.5p<br>
+      <b>p = 13</b></div>
+      <div class="sol-step">(i) Pilates = 13, Yoga = 52.<br>Total = 13 + 52 = <b>65 people</b>.</div>
+      <div class="sol-step">(ii) Assumption: No one joins or leaves the classes other than the 3 people who switched.</div>
+      <div class="sol-answer">Answer: Total = 65 people</div>`
+  },
+  {
+    icon: "✈️", label: "Flight Time", title: "Conversion of units", num: "Question 5",
+    body: `A flight between Singapore and Shanghai is <i>p</i> hours <i>q</i> minutes. Given that <i>T</i> is the flight time in hours, write down a formula for <i>T</i>.`,
+    hint: "Convert minutes to hours by dividing by 60. So T = p + q/60.",
+    solution: `<div class="sol-step">There are 60 minutes in 1 hour.<br>
+      q minutes = q/60 hours.</div>
+      <div class="sol-step">Total flight time in hours:<br><b>T = p + q/60</b></div>
+      <div class="sol-answer">Answer: T = p + q/60</div>`
+  },
+  {
+    icon: "🚗", label: "Speed Units", title: "Conversion of units", num: "Question 6",
+    body: `To convert a speed from km/h into m/s, we multiply by 1000 to convert km into m, before dividing by 3600 to convert h into s. For example, 50 km/h = (50 × 1000 ÷ 3600) m/s = 13⁸⁄₉ m/s.
+      <div class="part"><b>(i)</b> Write down an equation connecting <i>x</i> and <i>y</i> to convert <i>x</i> km/h into <i>y</i> m/s.</div>
+      <div class="part"><b>(ii)</b> Hence, convert 72 km/h into m/s.</div>`,
+    hint: "y = x × 1000 ÷ 3600 = x/3.6. For part (ii), substitute x = 72.",
+    solution: `<div class="sol-step">(i) y = x × 1000 ÷ 3600<br><b>y = 5x/18</b> (or equivalently y = x ÷ 3.6)</div>
+      <div class="sol-step">(ii) x = 72:<br>y = 5 × 72 / 18 = 360 / 18 = <b>20 m/s</b></div>
+      <div class="sol-answer">Answers: y = 5x/18 &nbsp;|&nbsp; 72 km/h = 20 m/s</div>`
+  },
+  {
+    icon: "💼", label: "Salesman Salary", title: "Salary of a salesman", num: "Question 7",
+    body: `The basic monthly salary of a car salesman is $2100. For each car he sells, he receives an additional $880. <i>$T</i> is the total amount of money the salesman will receive if he sells <i>n</i> cars in a month.
+      <div class="part"><b>(i)</b> Write down an equation connecting <i>T</i> and <i>n</i>.</div>
+      <div class="part"><b>(ii)</b> Calculate the number of cars sold in a month if the salesman receives a total of $6500.</div>`,
+    hint: "T = 2100 + 880n. For part (ii), set T = 6500 and solve for n!",
+    solution: `<div class="sol-step">(i) <b>T = 2100 + 880n</b></div>
+      <div class="sol-step">(ii) Set T = 6500:<br>2100 + 880n = 6500<br>880n = 4400<br>n = 4400 / 880<br><b>n = 5 cars</b></div>
+      <div class="sol-answer">Answers: T = 2100 + 880n &nbsp;|&nbsp; n = 5 cars</div>`
+  },
+  {
+    icon: "👕", label: "School Uniform", title: "Purchase of school uniform", num: "Question 8",
+    body: `The prices of a blouse, a skirt and a T-shirt are $<i>x</i>, $(2<i>x</i> + 1) and $(<i>x</i> − 3) respectively. Mrs Lee paid a total of $130.50 for 4 blouses, 2 skirts and 3 T-shirts.
+      <div class="part"><b>(i)</b> Find the value of <i>x</i>.</div>
+      <div class="part"><b>(ii)</b> Find the total amount she would have to pay if she bought 5 blouses, 2 skirts and 4 T-shirts.</div>`,
+    hint: "Equation: 4x + 2(2x+1) + 3(x−3) = 130.50. Expand, simplify, and solve for x. Then compute part (ii)!",
+    solution: `<div class="sol-step">4x + 2(2x + 1) + 3(x − 3) = 130.50<br>
+      4x + 4x + 2 + 3x − 9 = 130.50<br>
+      11x − 7 = 130.50<br>
+      11x = 137.50<br>
+      <b>x = 12.50</b></div>
+      <div class="sol-step">(i) x = <b>$12.50</b><br>Blouse = $12.50, Skirt = $26, T-shirt = $9.50</div>
+      <div class="sol-step">(ii) 5(12.50) + 2(26) + 4(9.50)<br>= 62.50 + 52 + 38 = <b>$152.50</b></div>
+      <div class="sol-answer">Answers: x = 12.50 &nbsp;|&nbsp; Total = $152.50</div>`
+  },
+  {
+    icon: "🚴", label: "Cycling", title: "Cycling", num: "Question 9",
+    body: `Sam walks from home to the bicycle kiosk for 15 minutes at an average speed of 4 km/h. He then cycles for 40 minutes at a certain average speed and returns the bicycle to the kiosk, before walking home at an average speed of 4 km/h. Given that the total distance covered is 22 km, find his average cycling speed.`,
+    hint: "Distance walked = 2 × (4 × 15/60). Let cycling speed = v km/h. Cycling distance = v × 40/60. Total = 22 km. Solve for v!",
+    solution: `<div class="sol-step">Walking distance (one way) = 4 × 15/60 = 1 km<br>
+      Total walking distance (to and from) = 2 × 1 = 2 km</div>
+      <div class="sol-step">Let cycling speed = v km/h.<br>
+      Cycling distance = v × 40/60 = 2v/3 km</div>
+      <div class="sol-step">Total distance: 2 + 2v/3 = 22<br>
+      2v/3 = 20<br>
+      v = 20 × 3/2 = <b>30 km/h</b></div>
+      <div class="sol-answer">Answer: Average cycling speed = 30 km/h</div>`
+  },
+  {
+    icon: "🛣️", label: "Road Journey", title: "Rodney's journey", num: "Question 10",
+    body: `Rodney drives the first 280 km of a journey at a certain average speed and the remaining 240 km at an average speed that is 10 km/h less than that for the first part. The time taken for him to travel each part of the journey is the same.
+      <div class="part">Find Rodney's average driving speed for the first part of his journey.</div>`,
+    hint: "Let first speed = v. Time for each part is equal: 280/v = 240/(v−10). Cross-multiply and solve for v!",
+    solution: `<div class="sol-step">Let speed for first part = v km/h, second part = (v − 10) km/h.<br>
+      Time for each part is equal:<br>
+      280/v = 240/(v − 10)</div>
+      <div class="sol-step">Cross-multiply:<br>
+      280(v − 10) = 240v<br>
+      280v − 2800 = 240v<br>
+      40v = 2800<br>
+      <b>v = 70 km/h</b></div>
+      <div class="sol-answer">Answer: Rodney's speed for the first part = 70 km/h</div>`
+  }
+];
+
+let activeIdx = -1;
+
+function renderIcons() {
+  const grid = document.getElementById('iconGrid');
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'icon-card';
+    card.id = 'card-' + i;
+    card.innerHTML = `<span class="icon">${q.icon}</span><span class="label">${q.label}</span>`;
+    card.onclick = () => showQuestion(i);
+    grid.appendChild(card);
+  });
+}
+
+function showQuestion(i) {
+  document.querySelectorAll('.icon-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('card-' + i).classList.add('active');
+  activeIdx = i;
+  const q = questions[i];
+  document.getElementById('qIcon').textContent = q.icon;
+  document.getElementById('qNum').textContent = q.num;
+  document.getElementById('qTitle').textContent = q.title;
+  document.getElementById('qBody').innerHTML = q.body;
+  document.getElementById('answerBox').value = '';
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  document.getElementById('qBox').className = 'question-box show';
+  document.getElementById('qBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function pickRandom() {
+  const i = Math.floor(Math.random() * questions.length);
+  showQuestion(i);
+}
+
+function showHint() {
+  if (activeIdx < 0) return;
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback hint show';
+  fb.innerHTML = '💡 <b>Hint:</b> ' + questions[activeIdx].hint;
+}
+
+function showSolution() {
+  if (activeIdx < 0) return;
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback solution show';
+  fb.innerHTML = '✅ <b>Full Solution:</b>' + questions[activeIdx].solution;
+}
+
+function clearAnswer() {
+  document.getElementById('answerBox').value = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+}
+
+renderIcons();
+</script>
+</body>
+</html>
